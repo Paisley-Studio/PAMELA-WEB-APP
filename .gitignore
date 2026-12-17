@@ -1,32 +1,30 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-.venv/
-ENV/
-env.bak/
-venv.bak/
-
-# Django
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-
-# Static/media
-#/staticfiles/
-#/media/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Environment
+# ── Secrets: never commit ─────────────────────────────────────────────────
+# pamela.json is the Firebase service-account key (full access to the project).
+/pamela.json
+secrets/*
+!secrets/README.md
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 .env
-.env.local
+.env.*
+*.pem
+*.key
+service-account*.json
+*service-account*.json
+*firebase-adminsdk*.json
+
+# ── Tooling and local state ───────────────────────────────────────────────
+node_modules/
+.wrangler/
+.firebase/
+emulator-data/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Originals: the camera files are huge and two PDFs are private (invoice, proposal). Keep them backed up elsewhere.
+media-originals/expressions/
+media-originals/uploads/newsletter_pdfs/SERVERS_MAINTENANCE_INVOICE_.pdf.pdf
+media-originals/uploads/ebooks/CORRECTED_PROPOSAL_FREDRICK_NEW.pdf

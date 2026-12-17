@@ -1,0 +1,24 @@
+# Cloudflare Pages project: the static site in /public, the Worker API in /functions (code in /worker).
+name = "fusionforce"
+pages_build_output_dir = "public"
+compatibility_date = "2026-10-01"
+
+[vars]
+# Firebase project (the same one as in public/src/config/firebase.config.js).
+FIREBASE_PROJECT_ID = "pamela-1b553"
+
+# R2 bucket for website media (photos, covers, flyers, newsletter and eBook PDFs).
+# Create it once with:  wrangler r2 bucket create fusionforce-media
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "fusionforce-media"
+
+# Secrets: never commit these. Set them with:
+#   wrangler pages secret put FIREBASE_SERVICE_ACCOUNT   (the full service-account JSON)
+#   wrangler pages secret put BOOTSTRAP_SECRET           (one-time secret for creating the first administrator)
+#   wrangler pages secret put ANTHROPIC_API_KEY          (Claude API key for the website assistant; without it the
+#                                                         assistant uses its built-in answers)
+# Optional:
+#   wrangler pages secret put NOTIFY_WEBHOOK_URL         (https webhook, e.g. Zapier/Make → email Pamela on each booking request)
+#   wrangler pages secret put RATE_LIMIT_SALT            (any random string)
+# Local development values live in .dev.vars (see .dev.vars.example).

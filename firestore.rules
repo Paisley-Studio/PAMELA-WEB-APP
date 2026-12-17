@@ -1,0 +1,93 @@
+rules_version = '2';
+// Fusion Force: Firestore security rules.
+// Roles are Firebase custom claims written only by the Worker: admin | staff.
+// Booking requests, subscribers, team accounts, media records and analytics are CREATED only by the
+// Worker (validated, rate-limited), so nobody can write them straight from a browser.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', '') : ''; }
+    function viaPassword() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'password'; }
+    function isAdmin() { return role() == 'admin' && viaPassword(); }
+    function isStaff() { return role() in ['admin', 'staff'] && viaPassword(); }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // ── Public website content ──
+    // Administrators edit everything; team members edit day-to-day collections.
+    match /settings/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /services/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /books/{id}        { allow read: if true; allow write: if isAdmin(); }
+    match /faqs/{id}         { allow read: if true; allow write: if isAdmin(); }
+    match /events/{id}       { allow read: if true; allow write: if isStaff(); }
+    match /testimonials/{id} { allow read: if true; allow write: if isStaff(); }
+    match /press/{id}        { allow read: if true; allow write: if isStaff(); }
+    match /gallery/{id}      { allow read: if true; allow write: if isStaff(); }
+    match /programs/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /partners/{id}     { allow read: if true; allow write: if isStaff(); }
+    match /newsletters/{id}  { allow read: if true; allow write: if isStaff(); }
+    match /posts/{id} {
+      allow read: if resource.data.published == true || isStaff();
+      allow write: if isStaff();
+    }
+
+    // ── Client portal ──
+    function isClient() { return role() == 'client'; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    match /clients/{uid} {
+      allow read: if owns(uid) || isStaff();
+      allow write: if false; // profiles are written by the Worker (/api/portal/profile)
+    }
+    match /threads/{id} {
+      allow read: if isStaff() || (isClient() && resource.data.uid == request.auth.uid);
+      allow write: if false; // conversations are written by the Worker, so senders are always verified
+      match /messages/{mid} {
+        allow read: if isStaff() || (isClient() && get(/databases/$(database)/documents/threads/$(id)).data.uid == request.auth.uid);
+        allow write: if false;
+      }
+    }
+    match /resources/{id} {
+      allow read: if isStaff() || (isClient() && resource.data.uid == request.auth.uid);
+      allow write: if isStaff();
+    }
+
+    // ── Inbox (created by the Worker) ──
+    match /requests/{id} {
+      allow read: if isStaff() || (isClient() && resource.data.uid == request.auth.uid);
+      allow update: if isStaff() && onlyChanges(['status', 'notes', 'updatedAt', 'updatedBy'])
+        && request.resource.data.status in ['new', 'contacted', 'proposal', 'booked', 'declined', 'cancelled']
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 4000;
+      allow delete: if isAdmin();
+      allow create: if false;
+    }
+    match /subscribers/{id} {
+      allow read: if isStaff();
+      allow update: if isStaff() && onlyChanges(['active', 'updatedAt', 'updatedBy']) && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+      allow create: if false;
+    }
+
+    // ── Team, media library, analytics and the audit trail ──
+    match /team/{uid} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+    match /media/{id} {
+      allow read: if isStaff();
+      allow update: if isStaff() && onlyChanges(['alt']);
+      allow create, delete: if false;
+    }
+    match /analytics/{day} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+    match /rate_limits/{id} {
+      allow read, write: if false;
+    }
+    match /audit_logs/{id} {
+      allow read: if isAdmin();
+      allow create: if isStaff() && request.resource.data.actorUid == request.auth.uid && request.resource.data.source == 'client'
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 500;
+      allow update, delete: if false;
+    }
+  }
+}

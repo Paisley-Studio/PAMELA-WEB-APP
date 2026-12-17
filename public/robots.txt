@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /setup
+Disallow: /signin
+Disallow: /register
+Disallow: /api/
+
+Sitemap: https://pamela-fusionforce.com/sitemap.xml

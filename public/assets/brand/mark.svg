@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fusion Force">
+  <rect width="64" height="64" rx="16" fill="#053E91"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#C9A86A" stroke-width="1.6" stroke-dasharray="118 32" transform="rotate(-38 32 32)"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="700" fill="#FFFFFF" letter-spacing="-3">F<tspan fill="#C9A86A">F</tspan></text>
+</svg>

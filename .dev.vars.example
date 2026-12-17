@@ -1,0 +1,18 @@
+# Local development. Copy to .dev.vars (never commit .dev.vars).
+#
+# Option A: against the live Firebase project (public/src/config/firebase.config.js → emulators.enabled = false)
+FIREBASE_PROJECT_ID=pamela-1b553
+# Paste the service-account JSON on ONE line (Firebase console → Project settings → Service accounts → Generate key)
+FIREBASE_SERVICE_ACCOUNT={"type":"service_account","project_id":"pamela-1b553", "...": "..."}
+BOOTSTRAP_SECRET=choose-a-long-random-secret
+#
+# Option B: against the Firebase Emulator Suite (set emulators.enabled = true, then `npm run emulators`)
+# FIREBASE_PROJECT_ID=demo-pamela
+# FIRESTORE_EMULATOR_HOST=127.0.0.1:8182
+# FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9301
+# BOOTSTRAP_SECRET=local-dev-only
+#
+# Website assistant (Claude). Without it the assistant uses its built-in answers.
+# ANTHROPIC_API_KEY=sk-ant-...
+# Optional
+# NOTIFY_WEBHOOK_URL=https://hooks.zapier.com/...
