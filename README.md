@@ -24,7 +24,7 @@ in Pamela's colours: royal blue `#053E91`, deep blue `#042C6B`, navy `#181D38`, 
 
 | Public | Client portal | Admin |
 |---|---|---|
-| `/` · `/about` · `/speaking` · `/speaking/:slug` · `/events` · `/events/:slug` · `/expressions` · `/media` · `/books` · `/insights` · `/insights/:id` · `/newsletter` · `/testimonials` · `/contact` · `/privacy` · `/terms` | `/signin` · `/register` · `/portal` · `/portal/requests` · `/portal/messages` · `/portal/resources` · `/portal/profile` | `/admin/signin` · `/admin` · `/admin/analytics` · `/admin/requests` · `/admin/messages` · `/admin/clients` · `/admin/subscribers` · `/admin/content` (incl. SEO & FAQs) · `/admin/speaking` · `/admin/events` · `/admin/expressions` · `/admin/partners` · `/admin/books` · `/admin/newsletters` · `/admin/testimonials` · `/admin/press` · `/admin/videos` · `/admin/gallery` · `/admin/insights` · `/admin/media` · `/admin/team` · `/admin/activity` · `/admin/account` |
+| `/` · `/about` · `/speaking` · `/speaking/:slug` · `/events` · `/events/:slug` · `/expressions` · `/media` · `/videos` · `/books` · `/insights` · `/insights/:id` · `/newsletter` · `/testimonials` · `/contact` · `/privacy` · `/terms` | `/signin` · `/register` · `/portal` · `/portal/requests` · `/portal/messages` · `/portal/resources` · `/portal/profile` | `/admin/signin` · `/admin` · `/admin/analytics` · `/admin/requests` · `/admin/messages` · `/admin/clients` · `/admin/subscribers` · `/admin/content` (incl. SEO & FAQs) · `/admin/speaking` · `/admin/events` · `/admin/expressions` · `/admin/partners` · `/admin/books` · `/admin/newsletters` · `/admin/testimonials` · `/admin/press` · `/admin/videos` · `/admin/gallery` · `/admin/insights` · `/admin/media` · `/admin/team` · `/admin/activity` · `/admin/account` |
 
 Everything on the public site can be added, edited, hidden or deleted from the admin. Every change is
 recorded in the activity log.
@@ -102,7 +102,8 @@ the eBook, contact details and more. Rate-limited to 40 questions per visitor pe
    (save it in `secrets/`, never commit it). Until Firestore exists the site shows built-in content and the
    admin / portal cannot work.
 2. `npm i -g firebase-tools wrangler`, then `firebase login` and `wrangler login`.
-3. `npm run deploy:rules` (security rules + indexes).
+3. `git config deploy.googleAccount <project owner>` once, then `npm run deploy:rules` (security rules; no login switching).
+   Indexes: `npm run deploy:indexes`.
 4. `wrangler r2 bucket create fusionforce-media`
 5. `wrangler pages project create fusionforce`, then:
    ```

@@ -22,6 +22,7 @@ const routes = [
   { path: '/events/:slug', load: site('event') },
   { path: '/books', load: site('books') },
   { path: '/media', load: site('media') },
+  { path: '/videos', load: site('videos') },
   { path: '/insights', load: site('insights') },
   { path: '/insights/:id', load: site('article') },
   { path: '/contact', load: site('contact') },

@@ -18,7 +18,7 @@ export default async function videos({ el }) {
   } catch (e) { console.warn('videos seed', e); }
 
   return crudPage(el, {
-    collection: 'videos', title: 'Videos', icon: 'video', noun: 'video', publicHref: '/media#watch', size: '',
+    collection: 'videos', title: 'Videos', icon: 'video', noun: 'video', publicHref: '/videos', size: '',
     lede: 'Paste a YouTube link. The newest video plays first on the website, muted until the visitor taps for sound.',
     sort: newestFirst, searchText: (r) => `${r.title} ${r.description || ''}`,
     columns: [

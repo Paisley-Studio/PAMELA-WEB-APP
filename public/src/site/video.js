@@ -11,8 +11,13 @@ const LOCAL = { 'M-OZAHjyLVk': '/assets/img/video-M-OZAHjyLVk.webp' };
 export const posterOf = (v) => LOCAL[v.youtubeId] || `https://i.ytimg.com/vi/${v.youtubeId}/${v.portrait ? 'oar2' : 'maxresdefault'}.jpg`;
 export const newestFirst = (a, b) => Number(!!b.featured) - Number(!!a.featured) || String(b.addedAt || '').localeCompare(String(a.addedAt || ''));
 
-export function videoSection(videos, site, { tint = false } = {}) {
-  const list = (videos || []).filter((v) => /^[\w-]{11}$/.test(v.youtubeId || '')).sort(newestFirst);
+export const listVideos = (videos) => (videos || []).filter((v) => /^[\w-]{11}$/.test(v.youtubeId || '')).sort(newestFirst);
+// What the player needs to know about a video, carried on anything that can be clicked to play it.
+export const pickAttrs = (v) => html`data-vs-pick="${v.youtubeId}" data-portrait="${v.portrait ? '1' : ''}" data-title="${v.title}" data-desc="${v.description || ''}" aria-label="Play ${v.title}"`;
+
+/** `gallery`: on /videos, where the full collection sits underneath. */
+export function videoSection(videos, site, { tint = false, gallery = false } = {}) {
+  const list = listVideos(videos);
   if (!list.length) return '';
   const first = list[0];
   const channel = safeUrl(site.socials?.youtube);
@@ -28,12 +33,13 @@ export function videoSection(videos, site, { tint = false } = {}) {
             ${channel ? html`<a class="pill pill-gold pill-shine" href="${channel}?sub_confirmation=1" target="_blank" rel="noopener">${icon('youtube')}Follow the series</a>` : ''}
             <a class="pill vs-ghost" href="/contact">${icon('calendar-heart')}Book Pamela</a>
           </div>
-          ${list.length > 1 ? html`<div class="vs-rail" role="list">${list.map((v, i) => html`
-            <button class="vs-thumb ${i ? '' : 'on'}" data-vs-pick="${v.youtubeId}" data-portrait="${v.portrait ? '1' : ''}" data-title="${v.title}" data-desc="${v.description || ''}" aria-label="Play ${v.title}">
+          ${!gallery && list.length > 1 ? html`<div class="vs-rail" role="list">${list.slice(0, 6).map((v, i) => html`
+            <button class="vs-thumb ${i ? '' : 'on'}" ${pickAttrs(v)}>
               <img src="${posterOf(v)}" alt="" loading="lazy" data-fallback="${v.youtubeId}"><span>${icon('play')}</span><b>${v.title}</b>
             </button>`)}</div>` : ''}
+          ${gallery ? '' : html`<a class="vs-all" href="/videos">View all videos<i aria-hidden="true"></i></a>`}
         </div>
-        <div class="vs-stage reveal-scale">
+        <div class="vs-stage">
           <div class="vs-player ${first.portrait ? 'portrait' : ''}" data-vs-player data-id="${first.youtubeId}">
             <div class="vs-frame" data-vs-frame></div>
             <img class="vs-poster" data-vs-poster data-fallback="${first.youtubeId}" src="${posterOf(first)}" alt="${first.title}" loading="lazy" decoding="async">
@@ -65,7 +71,7 @@ export function bindVideo(root, reduced) {
   const seek = $('[data-vs-seek]', box);
   // YouTube answers a missing large thumbnail with a 120px placeholder; use the standard one then.
   const fix = (img) => { const id = img.dataset.fallback; const swap = () => { delete img.dataset.fallback; img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; }; const check = () => { if (img.naturalWidth <= 120) swap(); }; img.addEventListener('error', swap, { once: true }); if (img.complete && img.src) check(); else img.addEventListener('load', check, { once: true }); };
-  $$('img[data-fallback]', grid).forEach(fix);
+  $$('img[data-fallback]', root).forEach(fix);
   if (!document.fullscreenEnabled) $('[data-vs-full]', box).hidden = true; // iPhone
 
   let frame = null; let hello = 0; let visible = false; let wanted = !(reduced || navigator.connection?.saveData);
@@ -139,7 +145,7 @@ export function bindVideo(root, reduced) {
     const pick = e.target.closest('[data-vs-pick]');
     if (!pick) return;
     const { vsPick: id, portrait, title, desc } = pick.dataset;
-    $$('[data-vs-pick]', grid).forEach((b) => b.classList.toggle('on', b === pick));
+    $$('[data-vs-pick]', root).forEach((b) => b.classList.toggle('on', b.dataset.vsPick === id));
     $('[data-vs-title]', grid).textContent = title;
     $('[data-vs-desc]', grid).textContent = desc;
     box.dataset.id = id;
@@ -151,9 +157,9 @@ export function bindVideo(root, reduced) {
     fix(poster);
     wanted = true; st.time = 0; st.duration = 0; seek.value = 0;
     if (frame) cmd('loadVideoById', id); else load();
-    if (innerWidth < 900) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (innerWidth < 900 || !grid.contains(pick)) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
-  grid.addEventListener('click', click);
+  root.addEventListener('click', click);
   seek.addEventListener('input', () => { seek.style.setProperty('--at', `${seek.value / 10}%`); if (st.duration) cmd('seekTo', (seek.value / 1000) * st.duration, true); });
   window.addEventListener('message', onMessage);
 
@@ -167,5 +173,5 @@ export function bindVideo(root, reduced) {
   near.observe(box); seen.observe(box);
   paint();
 
-  return () => { near.disconnect(); seen.disconnect(); clearInterval(hello); clearTimeout(rescue); clearTimeout(nudge); window.removeEventListener('message', onMessage); };
+  return () => { root.removeEventListener('click', click); near.disconnect(); seen.disconnect(); clearInterval(hello); clearTimeout(rescue); clearTimeout(nudge); window.removeEventListener('message', onMessage); };
 }

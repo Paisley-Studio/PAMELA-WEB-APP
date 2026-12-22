@@ -10,7 +10,8 @@
     "check": "node tools/check.mjs",
     "preview": "node tools/preview.mjs",
     "deploy": "wrangler pages deploy public",
-    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes"
+    "deploy:rules": "node tools/deploy-rules.mjs",
+    "deploy:indexes": "firebase deploy --only firestore:indexes"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0"

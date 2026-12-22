@@ -43,6 +43,7 @@ function header(path, site) {
     <div class="site-drawer" data-drawer>
       <div class="drawer-top">${logo()}<button class="icon-btn site-icon" data-menu-close aria-label="Close menu">${icon('x')}</button></div>
       ${NAV.map(([href, label]) => html`<a href="${href}" class="${isActive(href, path) ? 'on' : ''}">${label}</a>`)}
+      <a href="/videos">Videos</a>
       <a href="/insights">Insights</a>
       <a href="/newsletter">Newsletter</a>
       <div class="site-drawer-cta">
@@ -66,7 +67,7 @@ function footer(c) {
           <span>${icon('globe')}${site.serving}</span>
           <div class="socials">${socialLinks(site.socials)}</div>
         </div>
-        <div><h6>Explore</h6><a href="/about">About Pamela</a><a href="/speaking">Speaking & programmes</a><a href="/events">Events</a><a href="/expressions">Expressions</a><a href="/media#watch">Video series</a><a href="/media">Media & press</a><a href="/books">Books</a><a href="/insights">Insights</a><a href="/newsletter">Newsletter</a><a href="/testimonials">Testimonials</a></div>
+        <div><h6>Explore</h6><a href="/about">About Pamela</a><a href="/speaking">Speaking & programmes</a><a href="/events">Events</a><a href="/expressions">Expressions</a><a href="/videos">Video collection</a><a href="/media">Media & press</a><a href="/books">Books</a><a href="/insights">Insights</a><a href="/newsletter">Newsletter</a><a href="/testimonials">Testimonials</a></div>
         <div><h6>Work with us</h6>${services.slice(0, 5).map((s) => html`<a href="/speaking/${s.slug || s.id}">${s.name}</a>`)}<a href="/contact">Book Pamela</a><a href="/signin">Client portal</a></div>
         <div class="foot-news">
           <h6>Free eBook</h6>
