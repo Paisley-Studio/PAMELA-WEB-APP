@@ -1,9 +1,9 @@
 // Public website content from Firestore (edited in /admin), with Pamela's built-in content as the
 // fallback so the site always renders, even before setup or while offline.
 import { available } from './env.js';
-import { SITE, SERVICES, EVENTS, BOOKS, TESTIMONIALS, PRESS, GALLERY, FAQS, PROGRAMS, PARTNERS, NEWSLETTERS } from '../config/defaults.js';
+import { SITE, SERVICES, EVENTS, BOOKS, TESTIMONIALS, PRESS, GALLERY, FAQS, PROGRAMS, PARTNERS, NEWSLETTERS, VIDEOS } from '../config/defaults.js';
 
-const LISTS = ['services', 'events', 'books', 'testimonials', 'press', 'gallery', 'faqs', 'programs', 'partners', 'newsletters'];
+const LISTS = ['services', 'events', 'books', 'testimonials', 'press', 'gallery', 'faqs', 'programs', 'partners', 'newsletters', 'videos'];
 const GROUPS = ['hero', 'about', 'media', 'newsletter', 'ebook', 'socials', 'expressions', 'poweredBy', 'announcement'];
 
 const byOrder = (a, b) => (a.order ?? 99) - (b.order ?? 99) || String(a.name || a.title || a.outlet || '').localeCompare(String(b.name || b.title || b.outlet || ''));
@@ -21,6 +21,7 @@ export const FALLBACK = {
   programs: withIds(PROGRAMS, 'program'),
   partners: withIds(PARTNERS, 'partner'),
   newsletters: withIds(NEWSLETTERS, 'issue'),
+  videos: withIds(VIDEOS, 'video'),
   posts: [],
 };
 
@@ -33,10 +34,9 @@ export const mergeSite = (site) => {
   return out;
 };
 
-// The splash screen stays up for about 3 seconds at most, counted from the moment the page was opened.
-// If the live content is not here by then, the last copy this visitor saw (or the built-in content) is
-// shown, and the live copy is used from the next page on.
-const BUDGET = 2600;
+// The splash never waits for the database: a returning visitor gets the copy they last saw and a new
+// visitor the built-in content, unless the live copy arrives first. It is then used from the next page on.
+let edited = false; // after an admin edit, wait for the live copy
 const SAVED = 'ff.content';
 const saved = () => {
   try {
@@ -58,7 +58,9 @@ function load() {
     try { localStorage.setItem(SAVED, JSON.stringify(plain(c))); } catch { /* storage blocked or full */ }
     return c;
   });
-  const late = new Promise((r) => setTimeout(() => r(saved() || FALLBACK), Math.max(600, BUDGET - performance.now())));
+  const copy = saved();
+  const wait = edited ? 4000 : Math.max(150, (copy ? 500 : 1100) - performance.now());
+  const late = new Promise((r) => setTimeout(() => r(copy || FALLBACK), wait));
   return Promise.race([live, late]);
 }
 
@@ -89,7 +91,7 @@ export function content(fresh = false) {
   pending ||= load().then((c) => { cache ||= c; pending = null; return cache; });
   return pending;
 }
-export const invalidate = () => { cache = null; pending = null; loads++; };
+export const invalidate = () => { cache = null; pending = null; loads++; edited = true; };
 
 /** Only site paths and https:// links are ever rendered from editable content (never javascript: etc.). */
 export const safeUrl = (u) => { const v = String(u || '').trim(); return /^\/(?!\/)/.test(v) || /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : ''; };

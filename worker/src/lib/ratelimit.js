@@ -12,6 +12,7 @@ const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEn
 // [requests, per seconds]
 export const LIMITS = {
   request: [6, 600],
+  lead: [5, 600],
   assistant: [40, 600], // questions to the website assistant per visitor per 10 minutes
   subscribe: [10, 600],
   availability: [150, 600],
@@ -50,6 +51,6 @@ export async function rateLimit({ db, env, request }, name) {
   const count = Number(res?.writeResults?.[0]?.transformResults?.[0]?.integerValue || 0);
   if (count > limit) {
     const wait = Math.ceil((((windowId + 1) * windowSec * 1000) - Date.now()) / 60000);
-    throw new HttpError(429, `Too many requests. For security, please wait about ${wait} minute${wait === 1 ? '' : 's'} and try again, or call the clinic.`);
+    throw new HttpError(429, `Too many requests. For security, please wait about ${wait} minute${wait === 1 ? '' : 's'} and try again.`);
   }
 }

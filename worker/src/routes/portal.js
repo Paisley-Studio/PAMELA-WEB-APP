@@ -2,7 +2,7 @@
 // Messages are written here (never from the browser) so the sender is always the verified caller.
 import { HttpError } from '../lib/http.js';
 import { newId } from '../lib/firestore.js';
-import { text, required, localDay, auditEntry } from '../lib/util.js';
+import { text, required, localDay, auditEntry, acceptTerms } from '../lib/util.js';
 import { isStaff } from '../lib/auth.js';
 import { securitySettings } from '../lib/security.js';
 
@@ -34,10 +34,11 @@ export default function register(add) {
     if (existing?.active === false) throw new HttpError(403, 'This portal has been deactivated. Please contact Fusion Force.');
     if (!existing && (await securitySettings(db)).registrationDisabled) throw new HttpError(403, 'New client portals are not being created at the moment. Please contact Fusion Force.');
     const now = new Date();
+    const terms = existing?.terms?.accepted ? existing.terms : acceptTerms(body, now);
     const profile = {
       uid: user.uid, email: user.email.toLowerCase(), verified: user.emailVerified,
       fullName: text(body.fullName, 100), organization: text(body.organization, 120), jobTitle: text(body.jobTitle, 80),
-      phone: text(body.phone, 30), country: text(body.country, 60), active: true, updatedAt: now, ...(existing ? {} : { createdAt: now }),
+      phone: text(body.phone, 30), country: text(body.country, 60), active: true, terms, updatedAt: now, ...(existing ? {} : { createdAt: now }),
     };
     const { id: _id, ...prior } = existing || {};
     await db.commit([

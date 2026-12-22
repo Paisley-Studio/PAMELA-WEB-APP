@@ -3,6 +3,7 @@
 import { html, mount, $, $$ } from '../core/dom.js';
 import { icon } from '../components/ui.js';
 import { sitePage, ctaBand, faqList, testimonialTrack, pressCard, subscribeForm, partnerStrip, photoSlider, bindSliders } from './layout.js';
+import { videoSection, bindVideo } from './video.js';
 import { eventDate, safeUrl } from '../services/content.js';
 import { fmtDate } from '../core/format.js';
 
@@ -22,7 +23,6 @@ export default async function home({ el, path }) {
       { icon: 'gift', title: `Free eBook: ${site.ebook.title}`, text: site.ebook.text, href: '#newsletter', cta: 'Get it free' },
     ].filter(Boolean);
     const about = site.about;
-    const badge = (site.media.highlights || [])[1];
     return html`
       <section class="site-hero">
         <div class="hero-blob" aria-hidden="true"></div>
@@ -49,7 +49,6 @@ export default async function home({ el, path }) {
             </svg>
             <img class="hero-portrait" src="${safeUrl(site.hero.portrait) || '/assets/img/pamela-hero.webp'}" alt="${site.person}, ${site.title}" width="1000" height="1048" fetchpriority="high">
             <div class="hero-card hc-name"><span>${icon('mic')}</span><div><b>${site.person}</b><small>${site.title}</small></div></div>
-            ${badge ? html`<div class="hero-card hc-stat"><span>${icon(badge.icon || 'star')}</span><div><b>${badge.value}${badge.suffix || ''}</b><small>${badge.label}</small></div></div>` : ''}
           </div>
         </div>
       </section>
@@ -84,6 +83,8 @@ export default async function home({ el, path }) {
 
       <div class="ticker" aria-hidden="true"><div class="ticker-track">${[...ticker, ...ticker].map((t) => html`<span>${icon('sparkles')}${t}</span>`)}</div></div>
 
+      ${videoSection(c.videos, site)}
+
       <section class="site-sec" id="about">
         <div class="site-wrap about-grid">
           <div class="about-photos reveal-left">
@@ -116,7 +117,7 @@ export default async function home({ el, path }) {
           <div class="sec-head reveal"><span class="eyebrow">What Pamela offers</span><h2>Speaking, Training & Support</h2></div>
           <div class="svc">
             <div class="svc-art reveal-left">
-              <div class="svc-capsule"><span class="svc-glyph" data-svc-glyph></span></div>
+              <div class="svc-person"><img src="/assets/img/pamela-portrait.webp" alt="${site.person}" loading="lazy"></div>
               ${chips.map((x, i) => html`<button class="svc-chip c${i}" data-svc="${i}">${icon(x.icon || 'star')}<span>${x.name.replace(' & Marketing Support', ' & Marketing')}</span></button>`)}
             </div>
             <div class="svc-copy reveal-right"><div data-svc-copy></div></div>
@@ -278,7 +279,6 @@ export default async function home({ el, path }) {
     svc = i;
     const x = chips[i];
     $$('[data-svc]', root).forEach((b) => b.classList.toggle('on', Number(b.dataset.svc) === i));
-    const glyph = $('[data-svc-glyph]', root); swap(glyph); mount(glyph, icon(x.icon || 'star'));
     const copy = $('[data-svc-copy]', root); swap(copy);
     mount(copy, html`<h3>${x.name}</h3><p>${x.summary}</p><div class="q-tags" style="margin-bottom:20px">${(x.topics || []).slice(0, 4).map((t) => html`<span>${t}</span>`)}</div><div class="row row-wrap"><a class="pill pill-sm" href="/speaking/${x.slug || x.id}">Learn more</a><a class="pill pill-sm pill-outline" href="/contact?type=${encodeURIComponent(x.slug || x.id)}">Book this</a></div>`);
   };
@@ -303,6 +303,7 @@ export default async function home({ el, path }) {
 
   timers.push(bookingDemo($('[data-booking]', root), reduced));
   timers.push(bindSliders(root, reduced));
+  timers.push(bindVideo(root, reduced));
 
   return () => { timers.forEach((off) => off()); page.cleanup(); };
 }

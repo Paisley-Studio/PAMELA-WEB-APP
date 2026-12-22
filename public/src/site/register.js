@@ -4,6 +4,7 @@
 import { html, mount, $, busy } from '../core/dom.js';
 import { icon, alert } from '../components/ui.js';
 import { renderFields, readForm } from '../components/form.js';
+import { termsField } from '../components/terms.js';
 import { toast } from '../components/toast.js';
 import { createAccount, authMessage, passwordProblem, refreshSession, signOutUser } from '../services/auth.js';
 import { available } from '../services/firebase.js';
@@ -23,7 +24,8 @@ const profileFields = [
   { name: 'jobTitle', label: 'Your role (optional)', span: 6, maxlength: 80 },
   { name: 'phone', label: 'Phone (optional)', type: 'tel', span: 6, autocomplete: 'tel', maxlength: 30 },
   { name: 'country', label: 'Country (optional)', span: 6, autocomplete: 'country-name', maxlength: 60 },
-  { name: 'consent', label: 'I agree to the privacy policy and that Fusion Force may contact me about my engagements.', type: 'checkbox', required: true },
+  { name: 'consent', label: 'I agree that Fusion Force may contact me about my engagements.', type: 'checkbox', required: true },
+  termsField,
 ];
 
 export default async function register({ el, query, navigate }) {
@@ -45,10 +47,25 @@ export default async function register({ el, query, navigate }) {
         ${renderFields(fields, { email: query.email || session.email || '', fullName: session.name || '' })}
         <button class="btn btn-primary btn-lg btn-block" type="submit">${icon('user-plus')}${profileStep ? 'Open my portal' : 'Create my portal'}</button>
       </form>
-      <div class="gate-switch">Already have a portal? <a href="/signin">Sign in</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy</a></div>`,
+      <div class="gate-switch">Already have a portal? <a href="/signin">Sign in</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy</a></div>`,
   }));
   const note = $('[data-note]', el);
   const form = $('form', el);
+  // Attached before the registration check below, so a quick click never submits the form unhandled.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const { values, valid } = readForm(form, fields);
+    if (!valid || !available) return;
+    busy($('button[type=submit]', form), async () => {
+      try {
+        if (!session.user) await createAccount(values.email, values.password);
+        const r = await api.post('/portal/profile', { fullName: values.fullName || session.name, organization: values.organization, jobTitle: values.jobTitle, phone: values.phone, country: values.country, consent: values.consent, terms: values.terms });
+        await refreshSession();
+        toast(r.linked ? `Welcome! ${r.linked} earlier request${r.linked === 1 ? ' was' : 's were'} added to your portal.` : 'Welcome to your portal!');
+        navigate('/portal', { replace: true });
+      } catch (err) { mount(note, alert(err.code ? authMessage(err) : err.message, 'bad', 'circle-x')); }
+    });
+  });
   if (available) {
     const sec = await db.get('settings', 'security').catch(() => null);
     if (sec?.registrationDisabled) {
@@ -61,19 +78,4 @@ export default async function register({ el, query, navigate }) {
   }
   // Google: existing clients go straight to their portal; new people continue to the profile step.
   if (available) bindGoogle(el, note, (to) => navigate(to || '/portal', { replace: true }));
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const { values, valid } = readForm(form, fields);
-    if (!valid || !available) return;
-    busy($('button[type=submit]', form), async () => {
-      try {
-        if (!session.user) await createAccount(values.email, values.password);
-        const r = await api.post('/portal/profile', { fullName: values.fullName || session.name, organization: values.organization, jobTitle: values.jobTitle, phone: values.phone, country: values.country, consent: values.consent });
-        await refreshSession();
-        toast(r.linked ? `Welcome! ${r.linked} earlier request${r.linked === 1 ? ' was' : 's were'} added to your portal.` : 'Welcome to your portal!');
-        navigate('/portal', { replace: true });
-      } catch (err) { mount(note, alert(err.code ? authMessage(err) : err.message, 'bad', 'circle-x')); }
-    });
-  });
 }

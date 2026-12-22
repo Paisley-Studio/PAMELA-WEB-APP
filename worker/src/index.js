@@ -15,10 +15,13 @@ import accounts from './routes/accounts.js';
 import media from './routes/media.js';
 import portal from './routes/portal.js';
 import assistant from './routes/assistant.js';
+import leads from './routes/leads.js';
+import videos from './routes/videos.js';
 
 const RATE = {
   'POST /requests': 'request',
   'POST /subscribe': 'subscribe',
+  'POST /leads': 'lead',
   'POST /track': 'track',
   'POST /setup/bootstrap': 'setup',
   'POST /portal/profile': 'profile',
@@ -32,7 +35,7 @@ const add = (method, pattern, handler, opts = {}) => routes.push({
   method, handler, opts: { ...opts, limit: RATE[`${method} ${pattern}`] },
   re: new RegExp(`^/api${pattern.replace(/\*(\w+)/g, '(?<$1>.+)').replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`),
 });
-[setup, publicRoutes, accounts, media, portal, assistant].forEach((register) => register(add));
+[setup, publicRoutes, accounts, media, portal, assistant, leads, videos].forEach((register) => register(add));
 
 add('GET', '/health', async ({ env }) => ({
   ok: true,
@@ -40,6 +43,7 @@ add('GET', '/health', async ({ env }) => ({
   emulator: Boolean(emulatorHost(env, 'FIRESTORE_EMULATOR_HOST')),
   credentials: Boolean(env.FIREBASE_SERVICE_ACCOUNT) || Boolean(emulatorHost(env, 'FIRESTORE_EMULATOR_HOST')),
   storage: Boolean(env.MEDIA),
+  enquiryEmails: Boolean(env.KEYPOLE_EMAIL && env.RESEND_API_KEY), // /keypole form can send
 }), { public: true });
 
 export async function handle(request, env, ctx = {}) {

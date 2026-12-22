@@ -30,6 +30,7 @@ const routes = [
   { path: '/testimonials', load: site('testimonials') },
   { path: '/privacy', load: site('legal') },
   { path: '/terms', load: site('legal') },
+  { path: '/keypole', load: site('keypole'), noBot: true },
   { path: '/setup', load: site('setup'), title: 'Set up', noTrack: true },
   { path: '/signin', load: site('signin'), guestOnly: true, noTrack: true },
   { path: '/register', load: site('register'), noTrack: true },
@@ -60,6 +61,7 @@ const routes = [
   { path: '/admin/books', load: admin('books'), area: 'admin', nav: 'books', title: 'Books', adminOnly: true },
   { path: '/admin/testimonials', load: admin('testimonials'), area: 'admin', nav: 'testimonials', title: 'Testimonials' },
   { path: '/admin/press', load: admin('press'), area: 'admin', nav: 'press', title: 'Press features' },
+  { path: '/admin/videos', load: admin('videos'), area: 'admin', nav: 'videos', title: 'Videos' },
   { path: '/admin/gallery', load: admin('gallery'), area: 'admin', nav: 'gallery', title: 'Gallery' },
   { path: '/admin/insights', load: admin('insights'), area: 'admin', nav: 'insights', title: 'Insights' },
   { path: '/admin/media', load: admin('media'), area: 'admin', nav: 'media', title: 'Media library' },
@@ -100,7 +102,7 @@ async function guard(route) {
 }
 
 function outlet(route) {
-  if (route.area || route.noTrack) import('./site/chatbot.js').then((m) => m.hideBot()).catch(() => {});
+  if (route.area || route.noTrack || route.noBot) import('./site/chatbot.js').then((m) => m.hideBot()).catch(() => {});
   if (route.area) return shell.shellOutlet(route);
   shell?.destroyShell();
   return document.getElementById('app');
@@ -162,7 +164,7 @@ new MutationObserver((list) => {
 
 async function boot() {
   configure(routes, { guard, outlet, notFound, after: track });
-  if (!/^\/(admin|portal|signin|register|setup)(\/|$)/.test(location.pathname)) content(); // fetched while the page module loads
+  if (!/^\/(admin|portal|signin|register|setup|keypole)(\/|$)/.test(location.pathname)) content(); // fetched while the page module loads
   await start();
 }
 

@@ -2,6 +2,7 @@
 import { html, mount, $, debounce } from '../core/dom.js';
 import { icon, empty, pageHead, badge, tabs } from '../components/ui.js';
 import { confirmDialog } from '../components/modal.js';
+import { termsBadge, termsText } from '../components/terms.js';
 import { toast, toastError } from '../components/toast.js';
 import * as db from '../services/db.js';
 import { isAdmin } from '../core/session.js';
@@ -26,8 +27,8 @@ export default async function subscribers({ el }) {
     mount($('[data-tabs]', root), tabs([['active', 'Subscribed', rows.filter((r) => r.active !== false).length], ['off', 'Unsubscribed', rows.filter((r) => r.active === false).length], ['all', 'All', rows.length]], view));
     const shown = filtered();
     $('[data-count]', root).textContent = `${shown.length} subscriber${shown.length === 1 ? '' : 's'}`;
-    mount(list, shown.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>Name</th><th>Signed up from</th><th>Date</th><th>Status</th><th class="right"></th></tr></thead><tbody>
-      ${shown.map((r) => html`<tr><td><b>${r.email}</b></td><td>${r.name || '-'}</td><td>${r.source || '-'}</td><td class="nowrap">${fmtDate(r.createdAt)}</td><td>${r.active === false ? badge('Unsubscribed', 'bad') : badge('Subscribed', 'ok')}</td>
+    mount(list, shown.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>Name</th><th>Signed up from</th><th>Date</th><th>Terms</th><th>Status</th><th class="right"></th></tr></thead><tbody>
+      ${shown.map((r) => html`<tr><td><b>${r.email}</b></td><td>${r.name || '-'}</td><td>${r.source || '-'}</td><td class="nowrap">${fmtDate(r.createdAt)}</td><td title="${termsText(r.terms)}">${termsBadge(r.terms)}</td><td>${r.active === false ? badge('Unsubscribed', 'bad') : badge('Subscribed', 'ok')}</td>
         <td class="right nowrap"><button class="btn btn-sm" data-toggle="${r.id}">${r.active === false ? 'Resubscribe' : 'Unsubscribe'}</button>${isAdmin() ? html`<button class="btn btn-sm btn-danger" data-del="${r.id}" aria-label="Delete">${icon('trash-2')}</button>` : ''}</td></tr>`)}
     </tbody></table></div>` : empty({ icon: 'mail-check', title: 'No subscribers yet', text: 'Sign-ups from the home page, the footer and /books appear here.' }));
   };
@@ -35,7 +36,7 @@ export default async function subscribers({ el }) {
     const t = e.target.closest('[data-tab]'); if (t) { view = t.dataset.tab; render(); return; }
     if (e.target.closest('[data-export]')) {
       const out = filtered();
-      downloadCsv(`fusion-force-subscribers-${new Date().toISOString().slice(0, 10)}.csv`, ['Email', 'Name', 'Source', 'Signed up', 'Status'], out.map((r) => [r.email, r.name, r.source, fmtDate(r.createdAt), r.active === false ? 'unsubscribed' : 'subscribed']));
+      downloadCsv(`fusion-force-subscribers-${new Date().toISOString().slice(0, 10)}.csv`, ['Email', 'Name', 'Source', 'Signed up', 'Status', 'Terms & Conditions'], out.map((r) => [r.email, r.name, r.source, fmtDate(r.createdAt), r.active === false ? 'unsubscribed' : 'subscribed', termsText(r.terms)]));
       return;
     }
     const tg = e.target.closest('[data-toggle]');

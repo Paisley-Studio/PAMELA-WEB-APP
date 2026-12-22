@@ -1,6 +1,6 @@
 # Pamela Robinson · Fusion Force LLC: website, client portal & admin
 
-**https://pamela-fusionforce.com** · Powered by **Keypole Technologies**
+**https://pamela-fusionforce.com** · Built and maintained by **Keypole Technologies** (`/keypole`)
 
 Public website, booking requests, newsletter (with the free eBook), a **client portal** and a full
 **admin** for Pamela Robinson, The Executive Identity Architect (Fusion Force LLC, Schnecksville, PA).
@@ -24,10 +24,13 @@ in Pamela's colours: royal blue `#053E91`, deep blue `#042C6B`, navy `#181D38`, 
 
 | Public | Client portal | Admin |
 |---|---|---|
-| `/` · `/about` · `/speaking` · `/speaking/:slug` · `/events` · `/events/:slug` · `/expressions` · `/media` · `/books` · `/insights` · `/insights/:id` · `/newsletter` · `/testimonials` · `/contact` · `/privacy` · `/terms` | `/signin` · `/register` · `/portal` · `/portal/requests` · `/portal/messages` · `/portal/resources` · `/portal/profile` | `/admin/signin` · `/admin` · `/admin/analytics` · `/admin/requests` · `/admin/messages` · `/admin/clients` · `/admin/subscribers` · `/admin/content` (incl. SEO & FAQs) · `/admin/speaking` · `/admin/events` · `/admin/expressions` · `/admin/partners` · `/admin/books` · `/admin/newsletters` · `/admin/testimonials` · `/admin/press` · `/admin/gallery` · `/admin/insights` · `/admin/media` · `/admin/team` · `/admin/activity` · `/admin/account` |
+| `/` · `/about` · `/speaking` · `/speaking/:slug` · `/events` · `/events/:slug` · `/expressions` · `/media` · `/books` · `/insights` · `/insights/:id` · `/newsletter` · `/testimonials` · `/contact` · `/privacy` · `/terms` | `/signin` · `/register` · `/portal` · `/portal/requests` · `/portal/messages` · `/portal/resources` · `/portal/profile` | `/admin/signin` · `/admin` · `/admin/analytics` · `/admin/requests` · `/admin/messages` · `/admin/clients` · `/admin/subscribers` · `/admin/content` (incl. SEO & FAQs) · `/admin/speaking` · `/admin/events` · `/admin/expressions` · `/admin/partners` · `/admin/books` · `/admin/newsletters` · `/admin/testimonials` · `/admin/press` · `/admin/videos` · `/admin/gallery` · `/admin/insights` · `/admin/media` · `/admin/team` · `/admin/activity` · `/admin/account` |
 
 Everything on the public site can be added, edited, hidden or deleted from the admin. Every change is
 recorded in the activity log.
+
+**Videos:** in **Admin → Videos** paste a YouTube link. The newest (or pinned) video plays muted in the site's own
+player on the home page and `/media`; visitors tap the mic for sound.
 
 ## Roles
 
@@ -113,7 +116,7 @@ the eBook, contact details and more. Rate-limited to 40 questions per visitor pe
 7. Cloudflare Pages → Custom domains: add **pamela-fusionforce.com** and **www.pamela-fusionforce.com**.
 8. Firebase → Authentication → Settings → Authorised domains: add both domains (Google sign-in and password-reset
    emails need them; `localhost` is there already for testing).
-9. Admin → Content → Brand & contact: add the Keypole Technologies website link for the footer credit.
+9. `/keypole` enquiries are emailed through Resend: set the `KEYPOLE_EMAIL` (inbox, never shown to visitors) and `RESEND_API_KEY` secrets. The WhatsApp number is in `public/src/config/keypole.js`.
 
 ## Run locally
 

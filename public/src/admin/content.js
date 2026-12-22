@@ -22,10 +22,11 @@ const SECTIONS = {
       { name: 'serving', label: 'Service area', span: 6 },
       { name: 'workingDays', label: 'Working days', span: 6 }, { name: 'responseTime', label: 'Response promise', span: 6 },
       { type: 'section', label: 'Social links' },
+      { name: 'socials.youtube', label: 'YouTube channel', span: 12 },
       { name: 'socials.instagram', label: 'Instagram', span: 6 }, { name: 'socials.linkedin', label: 'LinkedIn', span: 6 },
       { name: 'socials.facebook', label: 'Facebook', span: 6 }, { name: 'socials.x', label: 'X (Twitter)', span: 6 },
       { type: 'section', label: 'Footer credit' },
-      { name: 'poweredBy.name', label: 'Powered by (name)', span: 6 }, { name: 'poweredBy.url', label: 'Powered by (website link)', span: 6, placeholder: 'https://' },
+      { name: 'poweredBy.name', label: 'Built and maintained by (footer name, links to /keypole)' },
     ],
   },
   seo: {

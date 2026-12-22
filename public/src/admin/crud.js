@@ -40,7 +40,7 @@ export function crudPage(el, cfg) {
     title: row ? `Edit ${cfg.noun}` : `New ${cfg.noun}`, size: cfg.size || 'lg', submitLabel: row ? 'Save changes' : `Add ${cfg.noun}`,
     fields: cfg.fields(row), values: row ? (cfg.toForm ? cfg.toForm(row) : row) : (cfg.defaults || {}),
     onSubmit: async (v) => {
-      const data = cfg.toDoc(v, row);
+      const data = await cfg.toDoc(v, row);
       const id = row ? row.id : cfg.idFor ? cfg.idFor(v) : null;
       if (!row && id && rows.some((r) => r.id === id)) throw new Error(`A ${cfg.noun} with that web address already exists. Change the title or link.`);
       await db.save(cfg.collection, id, data, `${row ? 'Updated' : 'Added'} ${cfg.noun}: ${data.name || data.title || data.outlet || data.q || id}`);

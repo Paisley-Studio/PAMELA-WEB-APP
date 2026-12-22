@@ -1,0 +1,71 @@
+/* The video series: a navy stage with gold accents and our own player. */
+.site .vs { background: #0A1F4D; color: #EEF2FB; overflow: hidden; }
+.site .vs h2 { color: #fff; font-size: clamp(2rem, 4.6vw, 3.3rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.08; margin: 10px 0 24px; }
+.vs h2 span { color: var(--gold); }
+.vs-glow i { position: absolute; border-radius: 50%; }
+.vs-glow i:nth-child(1) { width: 520px; height: 520px; right: -90px; top: -130px; background: #123A86; }
+.vs-glow i:nth-child(2) { width: 300px; height: 300px; left: -120px; bottom: -130px; background: #0B2C6E; }
+.vs-glow i:nth-child(3) { width: 70px; height: 70px; left: 46%; top: 12%; border: 12px solid var(--gold); opacity: .55; animation: floatY 7s ease-in-out infinite; }
+.vs-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; gap: clamp(28px, 6vw, 80px); }
+.vs-grid.wide { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.vs-copy { min-width: 0; }
+.vs-now { display: grid; gap: 4px; margin: 0 0 26px; padding-left: 16px; border-left: 3px solid var(--gold); }
+.vs-now small { font-size: .68rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #9DB7F5; }
+.vs-now b { font-size: 1.12rem; line-height: 1.4; }
+.vs-now span { color: #AEBBDA; line-height: 1.6; }
+.site .vs-ghost { background: transparent; border-color: rgba(238, 242, 251, .4); }
+.vs-rail { display: flex; gap: 12px; margin-top: 30px; padding: 4px 4px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.vs-thumb { position: relative; flex: 0 0 108px; height: 160px; padding: 0; border: 2px solid transparent; border-radius: 16px; overflow: hidden; background: #123A86; color: #fff; scroll-snap-align: start; transition: transform .3s var(--ease-out), border-color .3s; }
+.vs-thumb:hover { transform: translateY(-4px); }
+.vs-thumb.on { border-color: var(--gold); }
+.vs-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.vs-thumb span { position: absolute; left: 8px; top: 8px; display: grid; place-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(10, 31, 77, .85); }
+.vs-thumb .icon { width: 12px; height: 12px; fill: currentColor; }
+.vs-thumb b { position: absolute; inset: auto 0 0; padding: 6px 8px; background: rgba(10, 31, 77, .9); font-size: .66rem; line-height: 1.3; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.vs-stage { display: grid; justify-items: center; min-width: 0; }
+.vs-player { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; border-radius: 24px; background: #000; box-shadow: 0 0 0 1px rgba(201, 168, 106, .55), 0 0 0 10px rgba(201, 168, 106, .12), 0 50px 90px -30px rgba(2, 8, 28, .9); container-type: inline-size; }
+.vs-player.portrait { max-width: clamp(250px, (100vh - 130px) * .5625, 400px); aspect-ratio: 9 / 16; border-radius: 34px; }
+/* The frame is taller than the window, so the player's own title and logo fall outside it. */
+.vs-frame iframe { position: absolute; left: 0; top: -100%; width: 100%; height: 300%; border: 0; pointer-events: none; }
+.vs-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+.vs-player.live.playing .vs-poster { opacity: 0; }
+.vs-player.live:not(.playing) .vs-poster { opacity: 1; }
+.vs-hit { position: absolute; inset: 0; border: 0; background: transparent; }
+.vs-player button:focus-visible { box-shadow: inset 0 0 0 3px var(--gold); }
+.vs-big { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-content: center; width: 78px; height: 78px; border: 0; border-radius: 50%; background: var(--gold); color: #0A1F4D; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .7); transition: opacity .25s, scale .25s var(--ease-out); }
+.vs-big:hover { scale: 1.08; }
+.vs-big .icon { width: 30px; height: 30px; fill: currentColor; margin-left: 4px; }
+.vs-player.playing .vs-big { opacity: 0; pointer-events: none; }
+.vs-sound { position: absolute; left: 50%; bottom: 74px; translate: -50% 0; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; color: #0A1F4D; font-weight: 700; white-space: nowrap; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .75); animation: vsPulse 1.8s ease-out infinite; }
+.vs-player:not(.muted) .vs-sound { display: none; }
+@keyframes vsPulse { 0% { outline: 0 solid rgba(201, 168, 106, .9); } 100% { outline: 14px solid rgba(201, 168, 106, 0); } }
+.vs-off, .vs-on { display: flex; }
+.vs-off .icon, .vs-on .icon { max-width: none; }
+.vs-player.muted .vs-on, .vs-player:not(.muted) .vs-off { display: none; }
+.vs-sound .icon { width: 19px; height: 19px; }
+.vs-bar { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 999px; background: rgba(10, 31, 77, .88); color: #fff; transition: opacity .3s, translate .3s var(--ease-out); }
+.vs-bar button { display: grid; place-content: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: #fff; }
+.vs-bar button:hover { background: rgba(255, 255, 255, .14); }
+.vs-bar time { font-size: .74rem; font-variant-numeric: tabular-nums; min-width: 32px; text-align: center; }
+.vs-bar input { flex: 1; min-width: 0; height: 4px; margin: 0 6px; appearance: none; -webkit-appearance: none; border-radius: 4px; background: linear-gradient(to right, var(--gold) var(--at, 0%), rgba(255, 255, 255, .3) var(--at, 0%)); cursor: pointer; }
+.vs-bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #fff; }
+.vs-bar input::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff; }
+.vs-i-play, .vs-i-pause { display: inline-grid; }
+.vs-player.playing .vs-i-play, .vs-player:not(.playing) .vs-i-pause { display: none; }
+@media (hover: hover) { .vs-player.playing.heard:not(:hover):not(:focus-within) .vs-bar { opacity: 0; translate: 0 8px; } }
+/* Fallback when the browser will not start playback from our buttons. */
+.vs-player.direct .vs-poster, .vs-player.direct .vs-hit, .vs-player.direct .vs-big, .vs-player.direct .vs-sound, .vs-player.direct .vs-bar { display: none; }
+.vs-player.direct .vs-frame iframe { top: 0; height: 100%; pointer-events: auto; }
+.vs-player:fullscreen { max-width: none; border-radius: 0; box-shadow: none; }
+.vs-player:fullscreen .vs-poster { object-fit: contain; }
+
+@media (max-width: 900px) {
+  .vs-grid, .vs-grid.wide { grid-template-columns: minmax(0, 1fr); }
+  .vs-stage { order: -1; }
+  .vs-player.portrait { max-width: clamp(240px, (100svh - 150px) * .5625, 380px); }
+  .vs-copy { text-align: center; }
+  .vs-copy .row { justify-content: center; }
+  .vs-now { padding-left: 0; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .vs-sound, .vs-glow i { animation: none; } }

@@ -1,12 +1,19 @@
 // Shared helpers: validation, US Eastern day keys, random codes and audit entries.
 import { HttpError } from './http.js';
 import { newId } from './firestore.js';
+import { TERMS_VERSION } from '../../../public/src/config/legal.js';
 
 export const text = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 export function required(obj, fields, labels = {}) {
   const missing = fields.filter((f) => obj[f] === undefined || obj[f] === null || String(obj[f]).trim() === '');
   if (missing.length) throw new HttpError(400, `Please fill in: ${missing.map((f) => labels[f] || f).join(', ')}.`, { fields: missing });
+}
+
+/** The stored proof that someone ticked the Terms & Conditions box. Refuses anything but an explicit yes. */
+export function acceptTerms(body, at = new Date()) {
+  if (body.terms !== true) throw new HttpError(400, 'Please agree to the Terms & Conditions to continue.');
+  return { accepted: true, version: TERMS_VERSION, at };
 }
 
 /** Calendar day (YYYY-MM-DD) in Pamela's time zone (US Eastern), the key for analytics. */

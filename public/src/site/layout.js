@@ -2,6 +2,7 @@
 // scroll reveals, counters, newsletter forms and the photo lightbox.
 import { html, raw, mount, $, $$, busy } from '../core/dom.js';
 import { icon } from '../components/ui.js';
+import { termsLabel } from '../components/terms.js';
 import { themeIcon } from '../core/theme.js';
 import { isStaff, isClient } from '../core/session.js';
 import { content, safeUrl, telHref } from '../services/content.js';
@@ -14,7 +15,7 @@ export const logo = (cls = '') => html`<a class="site-logo ${cls}" href="/" aria
 
 const isActive = (href, path) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 
-const SOCIAL = { instagram: 'instagram', linkedin: 'linkedin', facebook: 'facebook', x: 'x-social' };
+const SOCIAL = { youtube: 'youtube', instagram: 'instagram', linkedin: 'linkedin', facebook: 'facebook', x: 'x-social' };
 export const socialLinks = (socials = {}) => Object.entries(socials).filter(([, v]) => safeUrl(v)).map(([k, v]) => html`<a class="social" href="${safeUrl(v)}" target="_blank" rel="noopener noreferrer" aria-label="${k}" title="${k[0].toUpperCase() + k.slice(1)}">${icon(SOCIAL[k] || 'globe')}</a>`);
 
 // Re-drawn by main.js when the visitor turns out to be signed in (the session loads after the page).
@@ -65,7 +66,7 @@ function footer(c) {
           <span>${icon('globe')}${site.serving}</span>
           <div class="socials">${socialLinks(site.socials)}</div>
         </div>
-        <div><h6>Explore</h6><a href="/about">About Pamela</a><a href="/speaking">Speaking & programmes</a><a href="/events">Events</a><a href="/expressions">Expressions</a><a href="/media">Media & press</a><a href="/books">Books</a><a href="/insights">Insights</a><a href="/newsletter">Newsletter</a><a href="/testimonials">Testimonials</a></div>
+        <div><h6>Explore</h6><a href="/about">About Pamela</a><a href="/speaking">Speaking & programmes</a><a href="/events">Events</a><a href="/expressions">Expressions</a><a href="/media#watch">Video series</a><a href="/media">Media & press</a><a href="/books">Books</a><a href="/insights">Insights</a><a href="/newsletter">Newsletter</a><a href="/testimonials">Testimonials</a></div>
         <div><h6>Work with us</h6>${services.slice(0, 5).map((s) => html`<a href="/speaking/${s.slug || s.id}">${s.name}</a>`)}<a href="/contact">Book Pamela</a><a href="/signin">Client portal</a></div>
         <div class="foot-news">
           <h6>Free eBook</h6>
@@ -75,11 +76,11 @@ function footer(c) {
       </div>
       <div class="site-wrap foot-base">
         <span>© ${new Date().getFullYear()} ${site.name}. All rights reserved. · ${site.person} | ${site.title}</span>
-        <span class="foot-links"><button type="button" class="foot-chat" data-open-chat>${icon('message-circle')}Chat with us</button><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/admin/signin">Team sign-in</a></span>
+        <span class="foot-links"><button type="button" class="foot-chat" data-open-chat>${icon('message-circle')}Chat with us</button><a href="/privacy">Privacy</a><a href="/terms">Terms & Conditions</a><a href="/admin/signin">Team sign-in</a></span>
       </div>
       <div class="site-wrap foot-credit">
         <span>${icon('heart')}Empowering leaders worldwide</span>
-        <span class="powered">Powered by ${safeUrl(site.poweredBy?.url) ? html`<a href="${safeUrl(site.poweredBy.url)}" target="_blank" rel="noopener">${site.poweredBy?.name || 'Keypole Technologies'}</a>` : html`<b>${site.poweredBy?.name || 'Keypole Technologies'}</b>`}</span>
+        <span class="powered">Built and maintained by <a href="/keypole">${site.poweredBy?.name || 'Keypole Technologies'}</a></span>
       </div>
     </footer>
     <button class="to-top" data-top aria-label="Back to top">${icon('arrow-up')}</button>`;
@@ -94,6 +95,7 @@ export const subscribeForm = (source, variant = '') => html`
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="pill ${variant === 'compact' ? 'pill-sm' : ''}" type="submit">${icon('gift')}Subscribe</button>
     </div>
+    <label class="sub-terms"><input type="checkbox" name="terms" required><span>${termsLabel}</span></label>
     <p class="sub-note">${icon('lock')}We respect your privacy. Unsubscribe at any time.</p>
     <div class="sub-done" data-done hidden></div>
   </form>`;
@@ -164,15 +166,22 @@ async function subscribe(form, site) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { form.email.focus(); form.email.classList.add('bad'); return; }
   form.email.classList.remove('bad');
   if (form.website.value) return; // honeypot
+  if (!form.terms.checked) {
+    done.hidden = false;
+    mount(done, html`<div class="sub-err">${icon('circle-x')}<span>Please agree to the Terms & Conditions to subscribe.</span></div>`);
+    form.terms.focus();
+    return;
+  }
   await busy($('button[type=submit]', form), async () => {
     try {
       if (!available) throw new Error('Subscriptions open once the website is connected.');
-      const r = await api.post('/subscribe', { email, name: form.name?.value || '', source: form.dataset.subscribe });
+      const r = await api.post('/subscribe', { email, name: form.name?.value || '', source: form.dataset.subscribe, terms: true });
       const file = safeUrl(r.ebook || site.ebook.file);
       done.hidden = false;
       mount(done, html`<div class="sub-ok">${icon('circle-check')}<div><b>${r.already ? 'You are already on the list. Welcome back!' : 'Thank you for subscribing!'}</b>
         ${file ? html`<a class="sub-download" href="${file}" target="_blank" rel="noopener" data-download><span class="sd-ic">${icon('download')}</span><span><b>Download your free eBook</b><small>"${site.ebook.title}" · PDF</small></span>${icon('arrow-right', 'sd-go')}</a>` : html`<span>Your free eBook is on its way to your inbox.</span>`}</div></div>`);
       $('.sub-row', form).hidden = true;
+      $('.sub-terms', form).hidden = true;
       $('[data-download]', done)?.addEventListener('click', () => fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ event: 'download' }), keepalive: true }).catch(() => {}));
     } catch (err) {
       done.hidden = false;

@@ -22,7 +22,8 @@ export const PAGES = {
   '/testimonials': { key: 'testimonials', title: 'Testimonials · What Clients Say About Pamela Robinson', description: 'What event organisers, executives and audiences say after working with keynote speaker Pamela Robinson.', crumb: 'Testimonials' },
   '/contact': { key: 'contact', title: 'Book Pamela Robinson · Keynotes, Workshops & Training', description: 'Book Pamela Robinson for a keynote, workshop, corporate training, consultation or media interview. Virtual or in person; reply within 24 hours.', crumb: 'Contact' },
   '/privacy': { key: 'privacy', title: 'Privacy Policy · Fusion Force', description: 'How Fusion Force collects, uses and protects your information.', crumb: 'Privacy' },
-  '/terms': { key: 'terms', title: 'Terms of Use · Fusion Force', description: 'Terms for using the Fusion Force website and client portal.', crumb: 'Terms' },
+  '/terms': { key: 'terms', title: 'Terms & Conditions · Fusion Force', description: 'Terms for using the Fusion Force website and client portal.', crumb: 'Terms' },
+  '/keypole': { key: 'keypole', title: 'Keypole Technologies · Websites & Systems for Every Field', description: 'Stunning websites and systems for individuals, businesses and NGOs: finance, tech, speaking, education, retail and more. Designed, built and maintained by Keypole Technologies.', image: '/assets/img/keypole-share.jpg', crumb: 'Keypole Technologies' },
   '/signin': { title: 'Client Portal Sign-in · Fusion Force', description: 'Sign in to your Fusion Force client portal.' },
   '/register': { title: 'Create Your Client Portal · Fusion Force', description: 'Create a Fusion Force client portal to follow your booking requests and message the team.' },
 };

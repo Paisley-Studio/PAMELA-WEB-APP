@@ -2,6 +2,7 @@
 import { html, mount, $, debounce, busy } from '../core/dom.js';
 import { icon, empty, pageHead, status, kv, tabs, badge } from '../components/ui.js';
 import { openModal, confirmDialog } from '../components/modal.js';
+import { termsBadge, termsText } from '../components/terms.js';
 import { toast, toastError } from '../components/toast.js';
 import * as db from '../services/db.js';
 import { isAdmin } from '../core/session.js';
@@ -34,12 +35,13 @@ export default async function requests({ el, query }) {
     mount($('[data-tabs]', root), tabs([['open', 'Open', n('new') + n('contacted') + n('proposal')], ['new', 'New', n('new')], ['booked', 'Booked', n('booked')], ['all', 'All', rows.length]], view));
     const shown = filtered();
     $('[data-count]', root).textContent = `${shown.length} request${shown.length === 1 ? '' : 's'}`;
-    mount(list, shown.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>From</th><th>Engagement</th><th>Event</th><th>Status</th><th>Received</th><th class="right"></th></tr></thead><tbody>
+    mount(list, shown.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>From</th><th>Engagement</th><th>Event</th><th>Status</th><th>Terms</th><th>Received</th><th class="right"></th></tr></thead><tbody>
       ${shown.map((r) => html`<tr class="clickable" data-open="${r.id}">
         <td><b>${r.fullName}</b>${r.status === 'new' ? html` ${badge('New', 'warn')}` : ''}<div class="tiny muted">${r.organization} · ${r.email}</div></td>
         <td>${typeName(r.eventType)}<div class="tiny muted">${r.format || ''}${r.audience ? ` · ${r.audience}` : ''}</div></td>
         <td>${r.eventDate ? fmtDate(r.eventDate) : '-'}</td>
         <td>${status(r.status, label(r.status))}</td>
+        <td>${termsBadge(r.terms)}</td>
         <td class="small muted nowrap">${ago(r.createdAt)}</td>
         <td class="right"><button class="btn btn-sm" data-open="${r.id}">${icon('eye')}Open</button></td></tr>`)}
     </tbody></table></div>` : empty({ icon: 'calendar-heart', title: view === 'open' ? 'Nothing waiting' : 'No requests here', text: 'New requests from the website appear here instantly.' }));
@@ -49,7 +51,7 @@ export default async function requests({ el, query }) {
     const m = openModal({
       title: `${r.fullName} · ${r.ref || ''}`, size: 'lg',
       body: html`
-        ${kv([['Organisation', r.organization], ['Email', html`<a href="mailto:${r.email}">${r.email}</a>`], ['Phone', r.phone ? html`<a href="tel:${r.phone}">${r.phone}</a>` : ''], ['Engagement', typeName(r.eventType)], ['Topic', r.topic], ['Event date', r.eventDate ? fmtDate(r.eventDate) : ''], ['Format', r.format], ['Audience', r.audience], ['Received', fmtDateTime(r.createdAt)]])}
+        ${kv([['Organisation', r.organization], ['Email', html`<a href="mailto:${r.email}">${r.email}</a>`], ['Phone', r.phone ? html`<a href="tel:${r.phone}">${r.phone}</a>` : ''], ['Engagement', typeName(r.eventType)], ['Topic', r.topic], ['Event date', r.eventDate ? fmtDate(r.eventDate) : ''], ['Format', r.format], ['Audience', r.audience], ['Received', fmtDateTime(r.createdAt)], ['Terms & Conditions', termsText(r.terms)]])}
         <h4 class="form-section" style="margin:18px 0 8px">Their message</h4>
         <div class="panel-soft pre">${r.details}</div>
         <div class="form-grid mt">
@@ -77,8 +79,8 @@ export default async function requests({ el, query }) {
     const t = e.target.closest('[data-tab]'); if (t) { view = t.dataset.tab; render(); return; }
     const o = e.target.closest('[data-open]'); if (o) { const r = rows.find((x) => x.id === o.dataset.open); if (r) open(r); return; }
     if (e.target.closest('[data-export]')) {
-      downloadCsv(`fusion-force-requests-${new Date().toISOString().slice(0, 10)}.csv`, ['Reference', 'Received', 'Status', 'Name', 'Email', 'Phone', 'Organisation', 'Engagement', 'Topic', 'Event date', 'Format', 'Audience', 'Details', 'Notes'],
-        filtered().map((r) => [r.ref, fmtDateTime(r.createdAt), label(r.status), r.fullName, r.email, r.phone, r.organization, typeName(r.eventType), r.topic, r.eventDate, r.format, r.audience, r.details, r.notes]));
+      downloadCsv(`fusion-force-requests-${new Date().toISOString().slice(0, 10)}.csv`, ['Reference', 'Received', 'Status', 'Name', 'Email', 'Phone', 'Organisation', 'Engagement', 'Topic', 'Event date', 'Format', 'Audience', 'Details', 'Notes', 'Terms & Conditions'],
+        filtered().map((r) => [r.ref, fmtDateTime(r.createdAt), label(r.status), r.fullName, r.email, r.phone, r.organization, typeName(r.eventType), r.topic, r.eventDate, r.format, r.audience, r.details, r.notes, termsText(r.terms)]));
     }
   });
   $('[data-search]', root).addEventListener('input', debounce((e) => { search = e.target.value; render(); }, 150));

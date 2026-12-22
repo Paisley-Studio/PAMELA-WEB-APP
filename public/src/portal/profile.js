@@ -2,12 +2,13 @@
 import { html, mount, $, busy } from '../core/dom.js';
 import { icon, card, pageHead, alert } from '../components/ui.js';
 import { renderFields, readForm } from '../components/form.js';
+import { termsField } from '../components/terms.js';
 import { toast, toastError } from '../components/toast.js';
 import { session } from '../core/session.js';
 import { api } from '../services/api.js';
 import { changePassword, passwordProblem, authMessage, refreshSession } from '../services/auth.js';
 
-const details = [
+const detailFields = [
   { name: 'fullName', label: 'Full name', required: true, span: 6, maxlength: 100 },
   { name: 'organization', label: 'Organisation', required: true, span: 6, maxlength: 120 },
   { name: 'jobTitle', label: 'Your role', span: 6, maxlength: 80 },
@@ -22,6 +23,8 @@ const pw = [
 
 export default async function portalProfile({ el }) {
   const root = el.appendChild(document.createElement('div'));
+  // Portals created before the checkbox existed are asked to agree the next time they save.
+  const details = session.client?.terms?.accepted ? detailFields : [...detailFields, termsField];
   mount(root, html`
     ${pageHead({ title: 'My profile', icon: 'user-cog', lede: `Signed in as ${session.email}${session.verified ? '' : ' (email not confirmed yet)'}.` })}
     <div class="grid grid-2">

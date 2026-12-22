@@ -18,6 +18,7 @@ export const SITE = {
   responseTime: 'Response within 24 hours',
   serving: 'Serving clients globally',
   socials: {
+    youtube: 'https://www.youtube.com/@thesubtlestandout',
     instagram: 'https://www.instagram.com/pamelamrobinson/',
     linkedin: 'https://www.linkedin.com/in/pamelamrobinsonslu/',
     facebook: '',
@@ -219,3 +220,8 @@ export const FAQS = [
 ];
 
 export const ENGAGEMENTS = [['keynote', 'Keynote speech'], ['workshop', 'Workshop'], ['training', 'Corporate training'], ['consultation', 'Consultation'], ['media', 'Media interview'], ['other', 'Something else']];
+
+// The video series (Admin → Videos). The newest plays first.
+export const VIDEOS = [
+  { youtubeId: 'M-OZAHjyLVk', url: 'https://www.youtube.com/shorts/M-OZAHjyLVk', portrait: true, title: 'The Truth About Building a Life and a Career on Your Own Terms', description: 'Why I admire Emma Grede: we see work-life balance the same way.', addedAt: '2026-12-22T00:00:00.000Z' },
+];

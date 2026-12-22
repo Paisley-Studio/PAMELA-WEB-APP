@@ -21,6 +21,7 @@ service cloud.firestore {
     match /events/{id}       { allow read: if true; allow write: if isStaff(); }
     match /testimonials/{id} { allow read: if true; allow write: if isStaff(); }
     match /press/{id}        { allow read: if true; allow write: if isStaff(); }
+    match /videos/{id}       { allow read: if true; allow write: if isStaff(); }
     match /gallery/{id}      { allow read: if true; allow write: if isStaff(); }
     match /programs/{id}     { allow read: if true; allow write: if isAdmin(); }
     match /partners/{id}     { allow read: if true; allow write: if isStaff(); }

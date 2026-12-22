@@ -49,6 +49,7 @@ const AREAS = {
         { path: 'books', label: 'Books', icon: 'book-open', admin: true },
         { path: 'newsletters', label: 'Newsletter issues', icon: 'newspaper' },
         { path: 'testimonials', label: 'Testimonials', icon: 'quote' },
+        { path: 'videos', label: 'Videos (YouTube)', icon: 'video' },
         { path: 'press', label: 'Press features', icon: 'tv' },
         { path: 'gallery', label: 'Gallery', icon: 'images' },
         { path: 'insights', label: 'Insights', icon: 'feather' },

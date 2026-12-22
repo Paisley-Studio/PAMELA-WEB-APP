@@ -3,7 +3,7 @@
 // write to these collections directly (see firestore.rules).
 import { HttpError } from '../lib/http.js';
 import { newId } from '../lib/firestore.js';
-import { text, required, isEmail, isDay, localDay, randomCode, sha256, auditEntry, pathKey } from '../lib/util.js';
+import { text, required, isEmail, isDay, localDay, randomCode, sha256, auditEntry, pathKey, acceptTerms } from '../lib/util.js';
 
 const TYPES = ['keynote', 'workshop', 'training', 'consultation', 'media', 'other'];
 const FORMATS = ['in-person', 'virtual', 'hybrid', 'undecided'];
@@ -23,6 +23,7 @@ export default function register(add) {
     if (!isEmail(body.email)) throw new HttpError(400, 'Enter a valid email address.');
     if (!TYPES.includes(body.eventType)) throw new HttpError(400, 'Choose an engagement type.');
     if (body.consent !== true) throw new HttpError(400, 'Please agree to be contacted about this request.');
+    const terms = acceptTerms(body);
     const ref = `FF-${randomCode(6)}`;
     const id = newId();
     const request = {
@@ -30,7 +31,7 @@ export default function register(add) {
       fullName: text(body.fullName, 100), email: text(body.email, 120).toLowerCase(), phone: text(body.phone, 30),
       organization: text(body.organization, 120), eventType: body.eventType, topic: text(body.topic, 80),
       eventDate: isDay(body.eventDate) ? body.eventDate : '', format: FORMATS.includes(body.format) ? body.format : '',
-      audience: AUDIENCE.includes(body.audience) ? body.audience : '', details: text(body.details, 3000), notes: '',
+      audience: AUDIENCE.includes(body.audience) ? body.audience : '', details: text(body.details, 3000), notes: '', terms,
       ...(user?.role === 'client' ? { uid: user.uid } : {}), // sent from a client portal: visible there straight away
       createdAt: new Date(), updatedAt: new Date(),
     };
@@ -47,13 +48,15 @@ export default function register(add) {
     if (body.website) return { ok: true };
     const email = text(body.email, 120).toLowerCase();
     if (!isEmail(email)) throw new HttpError(400, 'Enter a valid email address.');
+    const terms = acceptTerms(body);
     const id = (await sha256(email)).slice(0, 32); // one document per address, so duplicates are impossible
     const [existing, site] = await Promise.all([db.get(`subscribers/${id}`), db.get('settings/site')]);
     const ebook = site?.ebook?.file || '';
+    if (existing && existing.active !== false && !existing.terms?.accepted) await db.commit([db.write.merge(`subscribers/${id}`, { terms })]);
     if (existing && existing.active !== false) return { ok: true, already: true, ebook };
     const now = new Date();
     await db.commit([
-      db.write.set(`subscribers/${id}`, { email, name: text(body.name, 80), source: text(body.source, 30) || 'website', active: true, createdAt: existing?.createdAt || now, updatedAt: now }),
+      db.write.set(`subscribers/${id}`, { email, name: text(body.name, 80), source: text(body.source, 30) || 'website', active: true, terms, createdAt: existing?.createdAt || now, updatedAt: now }),
       db.write.increment(`analytics/${localDay()}`, { subscribers: 1 }),
     ]);
     return { ok: true, ebook };

@@ -2,6 +2,7 @@
 import { html, mount, $, busy } from '../core/dom.js';
 import { icon, alert } from '../components/ui.js';
 import { renderFields, readForm } from '../components/form.js';
+import { termsField } from '../components/terms.js';
 import { sitePage, pageHero, faqList } from './layout.js';
 import { api } from '../services/api.js';
 import { available } from '../services/env.js';
@@ -22,6 +23,7 @@ const fields = (services) => [
   { name: 'format', label: 'Format', type: 'select', span: 4, options: [['in-person', 'In person'], ['virtual', 'Virtual'], ['hybrid', 'Hybrid'], ['undecided', 'Not sure yet']] },
   { name: 'details', label: 'Tell us about your event', type: 'textarea', rows: 5, required: true, maxlength: 3000, placeholder: 'Theme, location, audience and the outcome you hope for…' },
   { name: 'consent', label: 'I agree that Fusion Force may contact me about this request.', type: 'checkbox', required: true },
+  termsField,
 ];
 
 export default async function contact({ el, path, query }) {

@@ -20,5 +20,7 @@ bucket_name = "fusionforce-media"
 #                                                         assistant uses its built-in answers)
 # Optional:
 #   wrangler pages secret put NOTIFY_WEBHOOK_URL         (https webhook, e.g. Zapier/Make → email Pamela on each booking request)
+#   wrangler pages secret put KEYPOLE_EMAIL              (inbox for /keypole enquiries; never shown to visitors)
+#   wrangler pages secret put RESEND_API_KEY             (resend.com key that sends those enquiries)
 #   wrangler pages secret put RATE_LIMIT_SALT            (any random string)
 # Local development values live in .dev.vars (see .dev.vars.example).

@@ -2,6 +2,7 @@
 import { html, $$ } from '../core/dom.js';
 import { icon } from '../components/ui.js';
 import { sitePage, pageHero, ctaBand, pressCard } from './layout.js';
+import { videoSection, bindVideo } from './video.js';
 
 const tile = (g, i) => html`
   <button class="mosaic-item m${i % 6} reveal-scale" style="--d-delay:${(i % 3) * 0.06}s" data-zoom="${g.image}" data-title="${g.title}" data-caption="${g.caption || ''}" data-album="${g.album || 'moments'}">
@@ -16,6 +17,7 @@ export default async function media({ el, path }) {
     return html`
       ${pageHero({ eyebrow: 'Media & press', title: 'Media Features & Appearances', text: 'Pamela is an internationally recognised voice whose expertise has been featured across television, radio and podcast platforms in the United States, South Africa and St. Lucia.', crumbs: [[null, 'Media']],
         aside: html`<div class="hours-mini"><h3>${icon('mic')}Media inquiries</h3><p><span>Email</span>${site.email}</p><p><span>Reply</span>Within 24 hours</p><a class="pill pill-light pill-sm" style="margin-top:12px" href="/contact?type=media">Request an interview</a></div>` })}
+      ${videoSection(c.videos, site)}
       <section class="site-sec">
         <div class="site-wrap">
           <div class="sec-head reveal"><span class="eyebrow">Featured on</span><h2>Television, Radio & Podcasts</h2></div>
@@ -43,5 +45,6 @@ export default async function media({ el, path }) {
     $$('[data-album-filter]', page.root).forEach((b) => b.classList.toggle('on', b === f));
     $$('[data-mosaic] [data-album]', page.root).forEach((t) => { t.hidden = Boolean(f.dataset.albumFilter) && t.dataset.album !== f.dataset.albumFilter; });
   });
-  return page.cleanup;
+  const stopVideo = bindVideo(page.root, page.reduced);
+  return () => { stopVideo(); page.cleanup(); };
 }

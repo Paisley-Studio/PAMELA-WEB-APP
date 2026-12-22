@@ -4,6 +4,7 @@ import { html, mount, $, debounce } from '../core/dom.js';
 import { icon, empty, pageHead, badge, avatar, kv, status } from '../components/ui.js';
 import { openModal, confirmDialog } from '../components/modal.js';
 import { formModal } from '../components/form.js';
+import { termsBadge, termsText } from '../components/terms.js';
 import { toast, toastError } from '../components/toast.js';
 import * as db from '../services/db.js';
 import { api } from '../services/api.js';
@@ -24,8 +25,8 @@ export default async function clients({ el }) {
   const render = () => {
     const shown = filtered();
     $('[data-count]', root).textContent = `${shown.length} client${shown.length === 1 ? '' : 's'}`;
-    mount(list, shown.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Client</th><th>Organisation</th><th>Phone</th><th>Joined</th><th>Status</th><th class="right"></th></tr></thead><tbody>
-      ${shown.map((c) => html`<tr class="clickable" data-open="${c.id}"><td><div class="row">${avatar(c.fullName)}<div><b>${c.fullName}</b><div class="tiny muted">${c.email}</div></div></div></td><td>${c.organization}<div class="tiny muted">${c.jobTitle || ''}${c.country ? ` · ${c.country}` : ''}</div></td><td>${c.phone || '-'}</td><td class="nowrap">${fmtDate(c.createdAt)}</td><td>${c.active === false ? badge('Deactivated', 'bad') : badge('Active', 'ok')}</td><td class="right"><button class="btn btn-sm" data-open="${c.id}">${icon('eye')}Open</button></td></tr>`)}
+    mount(list, shown.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Client</th><th>Organisation</th><th>Phone</th><th>Joined</th><th>Terms</th><th>Status</th><th class="right"></th></tr></thead><tbody>
+      ${shown.map((c) => html`<tr class="clickable" data-open="${c.id}"><td><div class="row">${avatar(c.fullName)}<div><b>${c.fullName}</b><div class="tiny muted">${c.email}</div></div></div></td><td>${c.organization}<div class="tiny muted">${c.jobTitle || ''}${c.country ? ` · ${c.country}` : ''}</div></td><td>${c.phone || '-'}</td><td class="nowrap">${fmtDate(c.createdAt)}</td><td>${termsBadge(c.terms)}</td><td>${c.active === false ? badge('Deactivated', 'bad') : badge('Active', 'ok')}</td><td class="right"><button class="btn btn-sm" data-open="${c.id}">${icon('eye')}Open</button></td></tr>`)}
     </tbody></table></div>` : empty({ icon: 'contact', title: 'No client portals yet', text: 'Clients create their portal at /register (linked from every booking confirmation).' }));
   };
 
@@ -43,7 +44,7 @@ export default async function clients({ el }) {
           <section class="card card-flush"><div class="card-head"><h3>${icon('messages-square')}Conversations (${threads.length})</h3></div>${threads.length ? threads.map((t) => html`<a class="list-item" href="/admin/messages/${t.id}" style="color:inherit"><div class="grow"><b>${t.subject}</b><div class="tiny muted truncate">${t.lastMessage || ''}</div></div><span class="tiny muted">${ago(t.updatedAt)}</span></a>`) : html`<p class="muted small" style="padding:12px 16px">No conversations yet.</p>`}</section>
         </div>
         <div class="stack">
-          <section class="card"><div class="card-head"><h3>${icon('id-card')}Details</h3></div><div class="card-body">${kv([['Email', c.email], ['Phone', c.phone], ['Role', c.jobTitle], ['Country', c.country], ['Joined', fmtDateTime(c.createdAt)], ['Email confirmed', c.verified ? 'Yes' : 'Not yet']])}</div></section>
+          <section class="card"><div class="card-head"><h3>${icon('id-card')}Details</h3></div><div class="card-body">${kv([['Email', c.email], ['Phone', c.phone], ['Role', c.jobTitle], ['Country', c.country], ['Joined', fmtDateTime(c.createdAt)], ['Email confirmed', c.verified ? 'Yes' : 'Not yet'], ['Terms & Conditions', termsText(c.terms)]])}</div></section>
           <section class="card card-flush"><div class="card-head"><h3>${icon('folder-open')}Shared resources</h3></div><div data-res>${drawRes(res)}</div></section>
         </div>
       </div>`);
@@ -74,7 +75,7 @@ export default async function clients({ el }) {
 
   root.addEventListener('click', (e) => {
     const o = e.target.closest('[data-open]'); if (o) { const c = rows.find((x) => x.id === o.dataset.open); if (c) open(c); return; }
-    if (e.target.closest('[data-export]')) downloadCsv(`fusion-force-clients-${new Date().toISOString().slice(0, 10)}.csv`, ['Name', 'Email', 'Organisation', 'Role', 'Phone', 'Country', 'Joined', 'Status'], filtered().map((c) => [c.fullName, c.email, c.organization, c.jobTitle, c.phone, c.country, fmtDate(c.createdAt), c.active === false ? 'deactivated' : 'active']));
+    if (e.target.closest('[data-export]')) downloadCsv(`fusion-force-clients-${new Date().toISOString().slice(0, 10)}.csv`, ['Name', 'Email', 'Organisation', 'Role', 'Phone', 'Country', 'Joined', 'Status', 'Terms & Conditions'], filtered().map((c) => [c.fullName, c.email, c.organization, c.jobTitle, c.phone, c.country, fmtDate(c.createdAt), c.active === false ? 'deactivated' : 'active', termsText(c.terms)]));
   });
   $('[data-search]', root).addEventListener('input', debounce((e) => { search = e.target.value; render(); }, 150));
   return db.watch('clients', { orderBy: ['createdAt', 'desc'], limit: 2000 }, (r) => { rows = r; render(); }, (err) => mount(list, empty({ icon: 'triangle-alert', title: 'Could not load', text: err.message })));
