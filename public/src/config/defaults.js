@@ -223,5 +223,5 @@ export const ENGAGEMENTS = [['keynote', 'Keynote speech'], ['workshop', 'Worksho
 
 // The video series (Admin → Videos). The newest plays first.
 export const VIDEOS = [
-  { youtubeId: 'M-OZAHjyLVk', url: 'https://www.youtube.com/shorts/M-OZAHjyLVk', portrait: true, title: 'The Truth About Building a Life and a Career on Your Own Terms', description: 'Why I admire Emma Grede: we see work-life balance the same way.', addedAt: '2026-12-22T00:00:00.000Z' },
+  { youtubeId: 'M-OZAHjyLVk', url: 'https://www.youtube.com/shorts/M-OZAHjyLVk', portrait: true, title: 'The Truth About Building a Life and a Career on Your Own Terms', description: 'Why I admire Emma Grede: we see work-life balance the same way.', featured: true, addedAt: '2026-12-22T00:00:00.000Z' },
 ];
