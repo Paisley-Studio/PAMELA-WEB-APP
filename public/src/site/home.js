@@ -83,8 +83,6 @@ export default async function home({ el, path }) {
 
       <div class="ticker" aria-hidden="true"><div class="ticker-track">${[...ticker, ...ticker].map((t) => html`<span>${icon('sparkles')}${t}</span>`)}</div></div>
 
-      ${videoSection(c.videos, site)}
-
       <section class="site-sec" id="about">
         <div class="site-wrap about-grid">
           <div class="about-photos reveal-left">
@@ -206,6 +204,8 @@ export default async function home({ el, path }) {
           </div>
         </section>` : '';
       })()}
+
+      ${videoSection(c.videos, site)}
 
       ${book ? html`<section class="site-sec tint" id="book">
         <div class="site-wrap book-show">
